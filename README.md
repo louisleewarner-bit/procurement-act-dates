@@ -12,7 +12,9 @@ Every UK bank holiday is counted. The Act treats a bank holiday in any part of t
 
 ## Use it
 
-Download `index.html` and open it in a browser. It works offline. Nothing you enter leaves your device: there is no server, no account and no tracking.
+Open it here: https://louisleewarner-bit.github.io/procurement-act-dates/
+
+To use it offline, download `index.html` and open it in a browser. Nothing you enter leaves your device: there is no server, no account and no tracking.
 
 ## What it does not do
 
