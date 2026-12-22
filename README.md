@@ -37,4 +37,6 @@ To use it offline, download `index.html` and open it in a browser. Nothing you e
 
 Written with an AI assistant (Claude) from the Act and the government guidance, then tested against the official examples. Corrections are welcome: please open an issue.
 
-The bank holiday dates contain public sector information licensed under the Open Government Licence v3.0.
+## Licence
+
+The code is free to use, change and share under the MIT licence: see [LICENSE](LICENSE). The bank holiday dates contain public sector information licensed under the Open Government Licence v3.0.
