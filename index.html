@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procurement Act dates</title>
+<meta name="description" content="Work out the earliest tender deadline, the end of standstill and notice deadlines under the Procurement Act 2023, with UK bank holidays. Works offline. Nothing leaves this device.">
+<style>
+:root{
+  /* layout: three stacked calculators in one reading column, each with inputs on top and the answer set off below; the standstill answer is a strip of day cells */
+  --bg:#f3f4f6; --card:#ffffff; --ink:#17202b; --soft:#566373; --line:#d5dae1;
+  --accent:#1f4f8f; --ok:#17734a; --warn:#a8560a; --skip:#e7eaee;
+  --font:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --head:Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161d; --card:#1a212b; --ink:#e8edf3; --soft:#a3afbd; --line:#313b48;
+    --accent:#8ab4f0; --ok:#6fd0a0; --warn:#f0b266; --skip:#252e3a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161d; --card:#1a212b; --ink:#e8edf3; --soft:#a3afbd; --line:#313b48;
+  --accent:#8ab4f0; --ok:#6fd0a0; --warn:#f0b266; --skip:#252e3a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
+main{max-width:44rem;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:var(--head);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(1.8rem,6vw,2.4rem)}
+h2{font-size:1.35rem}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:2px}
+.lede{color:var(--soft);max-width:36rem}
+.calc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--soft)}
+label.tick{flex-direction:row;align-items:flex-start;gap:9px;font-size:.97rem;font-weight:400;color:var(--ink)}
+input[type=date],input[type=number],select{font:1rem var(--font);color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:5px;padding:8px 9px;width:100%;min-height:42px}
+input[type=checkbox]{width:19px;height:19px;margin-top:3px;flex:none;accent-color:var(--accent)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.ticks{display:flex;flex-direction:column;gap:8px}
+.sub{margin-left:28px;display:flex;flex-direction:column;gap:8px}
+.answer{border-top:3px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.big{font-family:var(--head);font-size:1.5rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.tag{font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.note{font-size:.93rem;color:var(--soft)}
+.flag{border-left:5px solid var(--warn);padding:6px 0 6px 10px;font-size:.95rem}
+.flag.good{border-left-color:var(--ok)}
+.strip{display:flex;flex-wrap:wrap;gap:5px}
+.day{width:58px;border:1px solid var(--line);border-radius:6px;padding:5px 2px;text-align:center;font-size:.72rem;line-height:1.2;display:flex;flex-direction:column;gap:1px;font-variant-numeric:tabular-nums}
+.day b{font-size:1.05rem}
+.day.work{border-color:var(--accent);border-width:2px}
+.day.work .n{color:var(--accent);font-weight:700}
+.day.skip{background:var(--skip);color:var(--soft)}
+.day.enter{background:var(--ok);border-color:var(--ok);color:#fff}
+:root[data-theme="dark"] .day.enter{color:#0c1a13}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .day.enter{color:#0c1a13}}
+.btn{font:600 .95rem var(--font);padding:8px 14px;border-radius:6px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;align-self:flex-start}
+details{font-size:.93rem;color:var(--soft)}
+details ul{margin:6px 0 0;padding-left:1.2rem;display:flex;flex-direction:column;gap:4px}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.plain{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px}
+footer{font-size:.88rem;color:var(--soft);display:flex;flex-direction:column;gap:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header style="display:flex;flex-direction:column;gap:10px">
+  <h1>Procurement Act dates</h1>
+  <p class="lede">The earliest tender deadline, the end of standstill and the notice deadlines under the Procurement Act 2023, with every UK bank holiday counted. It works offline and nothing you enter leaves this device.</p>
+  <p class="flag">A working aid, not legal advice. Check the Act before you rely on a date.</p>
+</header>
+
+<section class="calc" aria-labelledby="h-t">
+  <h2 id="h-t">Earliest deadline for tenders</h2>
+  <div class="fields">
+    <label for="t_kind">What suppliers are sending<select id="t_kind"><option value="tender">Tenders</option><option value="participation">Requests to participate</option></select></label>
+    <label for="t_date">Day the invitation is published<input type="date" id="t_date"></label>
+    <label for="t_given">Deadline to check (optional)<input type="date" id="t_given"></label>
+  </div>
+  <div class="ticks">
+    <div id="t_tenderOnly" class="ticks">
+      <label class="tick" for="t_elec"><input type="checkbox" id="t_elec" checked>Tenders may be submitted electronically</label>
+      <label class="tick" for="t_together"><input type="checkbox" id="t_together" checked>The tender notice and all associated tender documents are provided at the same time</label>
+    </div>
+    <label class="tick" for="t_light"><input type="checkbox" id="t_light">Light touch contract</label>
+    <label class="tick" for="t_urgent"><input type="checkbox" id="t_urgent">The authority considers there is a state of urgency that makes the usual minimum impractical</label>
+    <div id="t_tenderOnly2" class="ticks">
+      <label class="tick" for="t_ppn"><input type="checkbox" id="t_ppn">A qualifying planned procurement notice was issued</label>
+      <div class="sub" id="t_ppnBox" hidden>
+        <label for="t_ppnDate">Day the planned procurement notice was published (optional check)<input type="date" id="t_ppnDate"></label>
+      </div>
+      <label class="tick" for="t_dynamic"><input type="checkbox" id="t_dynamic">Awarded by reference to suppliers' membership of a dynamic market</label>
+      <label class="tick" for="t_noncentral"><input type="checkbox" id="t_noncentral">A utilities contract, or the authority is not a central government authority</label>
+      <div class="sub" id="t_preBox" hidden>
+        <label for="t_pre">Who may tender<select id="t_pre"><option value="open">Any supplier</option><option value="pre">Only pre-selected suppliers</option><option value="neg">Only pre-selected suppliers, who have agreed a negotiated tendering period</option></select></label>
+      </div>
+    </div>
+  </div>
+  <div class="answer" id="t_out" aria-live="polite"></div>
+  <button type="button" class="btn" id="t_copy">Copy this answer</button>
+</section>
+
+<section class="calc" aria-labelledby="h-s">
+  <h2 id="h-s">Standstill</h2>
+  <div class="fields">
+    <label for="s_date">Day the contract award notice is published<input type="date" id="s_date"></label>
+    <label for="s_len">Length in working days (8 or more)<input type="number" id="s_len" min="8" max="60" step="1" value="8" inputmode="numeric"></label>
+  </div>
+  <div class="answer" id="s_out" aria-live="polite"></div>
+  <button type="button" class="btn" id="s_copy">Copy this answer</button>
+  <details>
+    <summary>When the mandatory standstill does not apply</summary>
+    <ul>
+      <li>Direct award for extreme and unavoidable urgency (Schedule 5, paragraph 13).</li>
+      <li>Direct award under regulations made to protect life (section 42).</li>
+      <li>Direct award, or switching to direct award, by a private utility.</li>
+      <li>A contract awarded in accordance with a framework.</li>
+      <li>A contract awarded by reference to a dynamic market.</li>
+      <li>A light touch contract.</li>
+      <li>Below-threshold contracts, which are not public contracts.</li>
+    </ul>
+    <p style="margin-top:6px">An authority may still choose a standstill in these cases. If it does, it must be at least eight working days. Section 51(3) to (5).</p>
+  </details>
+</section>
+
+<section class="calc" aria-labelledby="h-n">
+  <h2 id="h-n">Notice deadlines</h2>
+  <div class="fields">
+    <label for="n_rule">Which deadline<select id="n_rule"></select></label>
+    <label for="n_date" id="n_dateLabel">Day of the event<input type="date" id="n_date"></label>
+  </div>
+  <div class="answer" id="n_out" aria-live="polite"></div>
+  <button type="button" class="btn" id="n_copy">Copy this answer</button>
+</section>
+
+<section class="calc" aria-labelledby="h-r">
+  <h2 id="h-r">The rules this uses</h2>
+  <ul class="plain note">
+    <li><b>Working day:</b> any day except a Saturday, a Sunday or a bank holiday in any part of the United Kingdom. A holiday in Scotland or Northern Ireland counts for an English authority too. <a href="https://www.legislation.gov.uk/ukpga/2023/54/section/123">Section 123</a></li>
+    <li><b>Tendering and participation periods</b> are counted in calendar days, starting the day after the invitation. The shortest minimum that applies wins. <a href="https://www.legislation.gov.uk/ukpga/2023/54/section/54">Section 54</a></li>
+    <li><b>Standstill</b> is counted in working days, and the day the contract award notice is published is day one. <a href="https://www.legislation.gov.uk/ukpga/2023/54/section/51">Section 51</a></li>
+    <li><b>Notice deadlines</b> written as a number of days "beginning with the day on which" something happens count that day as day one. They do not move when the last day is a weekend or holiday.</li>
+    <li><b>Outside its scope:</b> devolved Scottish authorities, which the Act generally excludes; below-threshold contracts, which have no minimum tendering period; and time limits for legal claims, which need a solicitor.</li>
+  </ul>
+</section>
+
+<footer>
+  <p id="dataLine"></p>
+  <p>The page was written with an AI assistant from the Act and the government guidance as published on 22 December 2026. Three points the sources leave open are flagged where they arise.</p>
+</footer>
+<noscript><p style="padding:16px">This page needs JavaScript switched on.</p></noscript>
+</main>
+
+<script id="engine">
+var PD=(function(){
+'use strict';
+var H={"2025-01-01":["New Year’s Day","ESN"],"2025-01-02":["2nd January","S"],"2025-03-17":["St Patrick’s Day","N"],"2025-04-18":["Good Friday","ESN"],"2025-04-21":["Easter Monday","EN"],"2025-05-05":["Early May bank holiday","ESN"],"2025-05-26":["Spring bank holiday","ESN"],"2025-07-14":["Battle of the Boyne (Orangemen’s Day)","N"],"2025-08-04":["Summer bank holiday","S"],"2025-08-25":["Summer bank holiday","EN"],"2025-12-01":["St Andrew’s Day","S"],"2025-12-25":["Christmas Day","ESN"],"2025-12-26":["Boxing Day","ESN"],"2026-01-01":["New Year’s Day","ESN"],"2026-01-02":["2nd January","S"],"2026-03-17":["St Patrick’s Day","N"],"2026-04-03":["Good Friday","ESN"],"2026-04-06":["Easter Monday","EN"],"2026-05-04":["Early May bank holiday","ESN"],"2026-05-25":["Spring bank holiday","ESN"],"2026-06-15":["World Cup bank holiday","S"],"2026-07-13":["Battle of the Boyne (Orangemen’s Day)","N"],"2026-08-03":["Summer bank holiday","S"],"2026-08-31":["Summer bank holiday","EN"],"2026-11-30":["St Andrew’s Day","S"],"2026-12-25":["Christmas Day","ESN"],"2026-12-28":["Boxing Day","ESN"],"2027-01-01":["New Year’s Day","ESN"],"2027-01-04":["2nd January","S"],"2027-03-17":["St Patrick’s Day","N"],"2027-03-26":["Good Friday","ESN"],"2027-03-29":["Easter Monday","EN"],"2027-05-03":["Early May bank holiday","ESN"],"2027-05-31":["Spring bank holiday","ESN"],"2027-07-12":["Battle of the Boyne (Orangemen’s Day)","N"],"2027-08-02":["Summer bank holiday","S"],"2027-08-30":["Summer bank holiday","EN"],"2027-11-30":["St Andrew’s Day","S"],"2027-12-27":["Christmas Day","ESN"],"2027-12-28":["Boxing Day","ESN"],"2028-01-03":["New Year’s Day","ESN"],"2028-01-04":["2nd January","S"],"2028-03-17":["St Patrick’s Day","N"],"2028-04-14":["Good Friday","ESN"],"2028-04-17":["Easter Monday","EN"],"2028-05-01":["Early May bank holiday","ESN"],"2028-05-29":["Spring bank holiday","ESN"],"2028-07-12":["Battle of the Boyne (Orangemen’s Day)","N"],"2028-08-07":["Summer bank holiday","S"],"2028-08-28":["Summer bank holiday","EN"],"2028-11-30":["St Andrew’s Day","S"],"2028-12-25":["Christmas Day","ESN"],"2028-12-26":["Boxing Day","ESN"],"2029-01-01":["New Year’s Day","ESN"],"2029-01-02":["2nd January","S"],"2029-03-19":["St Patrick’s Day","N"],"2029-03-30":["Good Friday","ESN"],"2029-04-02":["Easter Monday","EN"],"2029-05-07":["Early May bank holiday","ESN"],"2029-05-28":["Spring bank holiday","ESN"],"2029-07-12":["Battle of the Boyne (Orangemen’s Day)","N"],"2029-08-06":["Summer bank holiday","S"],"2029-08-27":["Summer bank holiday","EN"],"2029-11-30":["St Andrew’s Day","S"],"2029-12-25":["Christmas Day","ESN"],"2029-12-26":["Boxing Day","ESN"]};
+var DATA_FROM='2025-01-01',DATA_TO='2029-12-26',DATA_READ='2026-12-22';
+function parse(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;
+  var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+  return d.getUTCMonth()===+m[2]-1?d:null;
+}
+function iso(d){return d.toISOString().slice(0,10);}
+function add(d,n){return new Date(d.getTime()+n*86400000);}
+function diff(a,b){return Math.round((a.getTime()-b.getTime())/86400000);}
+function where(f){
+  if(f==='ESN')return 'UK-wide';
+  var out=[];
+  if(f.indexOf('E')>-1)out.push('England and Wales');
+  if(f.indexOf('S')>-1)out.push('Scotland');
+  if(f.indexOf('N')>-1)out.push('Northern Ireland');
+  return out.join(' and ');
+}
+function why(d){
+  var w=d.getUTCDay();
+  if(w===6)return 'Saturday';
+  if(w===0)return 'Sunday';
+  var h=H[iso(d)];
+  return h?h[0]+' ('+where(h[1])+')':'';
+}
+function isWorking(d){return !why(d);}
+function covered(d){var s=iso(d);return s>=DATA_FROM&&s<=DATA_TO;}
+function nextWorking(d){while(!isWorking(d))d=add(d,1);return d;}
+
+/* Section 54. o.kind 'tender' or 'participation'. Returns the shortest applicable minimum; n null means no minimum. */
+function minimum(o){
+  var rows=[];
+  if(o.kind==='participation'){
+    if(o.light)rows.push({n:null,why:'light touch contract'});
+    if(o.urgent)rows.push({n:10,why:'state of urgency'});
+    if(!o.light&&!o.urgent)rows.push({n:25,why:'the standard participation period'});
+  }else{
+    var base=o.elec&&o.together?25:(o.elec||o.together?30:35);
+    rows.push({n:base,why:(o.elec?'tenders may be submitted electronically':'tenders may not be submitted electronically')+', and the documents are '+(o.together?'':'not ')+'all provided with the tender notice'});
+    if(o.light)rows.push({n:null,why:'light touch contract'});
+    if(o.noncentral&&o.pre==='neg')rows.push({n:null,why:'negotiated tendering period with pre-selected suppliers'});
+    if(o.noncentral&&(o.pre==='pre'||o.pre==='neg'))rows.push({n:10,why:'only pre-selected suppliers may tender'});
+    if(o.ppn)rows.push({n:10,why:'qualifying planned procurement notice'});
+    if(o.urgent)rows.push({n:10,why:'state of urgency'});
+    if(o.dynamic)rows.push({n:10,why:'dynamic market'});
+  }
+  var best=rows[0];
+  rows.forEach(function(r){
+    if(best.n===null)return;
+    if(r.n===null||r.n<best.n)best=r;
+  });
+  return {n:best.n,why:best.why,rows:rows};
+}
+/* Day 1 is the day after the invitation, so the earliest deadline is invitation + n. */
+function deadline(invite,n){
+  var d=add(invite,n);
+  return {date:d,reason:why(d),nextWorking:nextWorking(d),beyond:!covered(d)||!covered(invite)};
+}
+/* Section 15(3): at least 40 days but not more than 12 months before the tender notice. */
+function ppnCheck(ppn,notice){
+  var gap=diff(notice,ppn);
+  var back=new Date(Date.UTC(notice.getUTCFullYear()-1,notice.getUTCMonth(),notice.getUTCDate()));
+  return {gap:gap,tooLate:gap<40,tooEarly:ppn.getTime()<back.getTime(),edge:gap===40||ppn.getTime()===back.getTime()};
+}
+/* Section 51: working days, publication day is day one. */
+function standstill(pub,len){
+  len=len||8;
+  var days=[],d=pub,wd=0,beyond=!covered(pub);
+  for(;;){
+    var r=why(d);
+    if(r)days.push({date:d,skip:r});else{wd++;days.push({date:d,wd:wd});}
+    if(!covered(d))beyond=true;
+    if(wd>=len)break;
+    d=add(d,1);
+  }
+  var end=d,e=add(end,1);
+  while(!isWorking(e)){days.push({date:e,skip:why(e)});if(!covered(e))beyond=true;e=add(e,1);}
+  if(!covered(e))beyond=true;
+  days.push({date:e,enter:true});
+  return {days:days,end:end,enter:e,actDay:add(end,1),differs:iso(add(end,1))!==iso(e),startNonWorking:!isWorking(pub),beyond:beyond};
+}
+/* "N days beginning with the day on which": the event day is day one, and the date does not move. */
+function notice(event,n){
+  var d=add(event,n-1);
+  return {date:d,reason:why(d),beyond:!covered(d)};
+}
+return {parse:parse,iso:iso,add:add,diff:diff,why:why,isWorking:isWorking,minimum:minimum,deadline:deadline,ppnCheck:ppnCheck,standstill:standstill,notice:notice,DATA_TO:DATA_TO,DATA_READ:DATA_READ,count:Object.keys(H).length};
+})();
+if(typeof module!=='undefined')module.exports=PD;
+</script>
+
+<script>
+(function(){
+'use strict';
+var RULES=[
+  {id:'cdn',n:30,label:'Contract details notice',event:'Day the contract is entered into',ref:'section 53(1)(b)',note:'Not required of private utilities.'},
+  {id:'cdnlt',n:120,label:'Contract details notice, light touch contract',event:'Day the contract is entered into',ref:'section 53(1)(a)',note:''},
+  {id:'copy',n:90,label:'Publish a copy of a contract over £5 million',event:'Day the contract is entered into',ref:'section 53(3)(b)',note:'Does not apply to devolved Welsh or transferred Northern Ireland authorities.'},
+  {id:'copylt',n:180,label:'Publish a copy of a light touch contract over £5 million',event:'Day the contract is entered into',ref:'section 53(3)(a)',note:'Does not apply to devolved Welsh or transferred Northern Ireland authorities.'},
+  {id:'term',n:30,label:'Contract termination notice',event:'Day the contract ends or is terminated',ref:'section 80(1)',note:'Ending includes expiry. Not required of private utilities.'},
+  {id:'mod',n:90,label:'Publish a modification to a contract over £5 million',event:'Day the modification is made',ref:'section 77(1)',note:'Does not apply to devolved Welsh authorities.'},
+  {id:'perf',n:30,label:'Contract performance notice after a breach or poor performance',event:'Day the duty first applies',ref:'section 71(5)',note:'Not for light touch contracts or private utilities.'},
+  {id:'excl',n:30,label:'Tell the appropriate authority about an exclusion',event:'Day the supplier was excluded or the tender disregarded',ref:'section 59(2)',note:''},
+  {id:'pay',n:30,label:'Pay an invoice',event:'Day the invoice is received, or the day payment falls due if later',ref:'section 68(2)',note:''},
+  {id:'pcn',n:30,label:'Payments compliance notice',event:'Last day of the reporting period (31 March or 30 September)',ref:'section 69(1)',note:'Does not apply to transferred Northern Ireland authorities.'},
+  {id:'payinfo',n:30,label:'Information about payments over £30,000',event:'Last day of the quarter the payment was made in',ref:'section 70(2)',note:'Not for transferred Northern Ireland authorities. Commencement in Wales was not checked.'},
+  {id:'pipe',n:56,label:'Pipeline notice',event:'First day of the financial year (1 April)',ref:'section 93(2)',note:'Not required of private utilities or transferred Northern Ireland authorities.'}
+];
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+var LONG=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+var SHORT=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+var WK=new Intl.DateTimeFormat('en-GB',{weekday:'short',timeZone:'UTC'});
+var MON=new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'UTC'});
+function long(d){return LONG.format(d);}
+function short(d){return SHORT.format(d);}
+var copyText={t:'',s:'',n:''};
+var BEYOND='Bank holiday dates here run to 26 December 2029. This answer goes past them, so check it by hand.';
+
+function show(box,parts){
+  box.textContent='';
+  parts.forEach(function(p){if(p)box.appendChild(p);});
+}
+function flag(text,good){return el('p','flag'+(good?' good':''),text);}
+
+function calcTender(){
+  var out=$('t_out'),kind=$('t_kind').value,tender=kind==='tender';
+  $('t_tenderOnly').hidden=!tender;$('t_tenderOnly2').hidden=!tender;
+  $('t_ppnBox').hidden=!$('t_ppn').checked;$('t_preBox').hidden=!$('t_noncentral').checked;
+  var inv=PD.parse($('t_date').value);
+  if(!inv){show(out,[el('p','note','Enter the day the invitation is published.')]);copyText.t='';return;}
+  var o={kind:kind,elec:$('t_elec').checked,together:$('t_together').checked,light:$('t_light').checked,urgent:$('t_urgent').checked,
+    ppn:tender&&$('t_ppn').checked,dynamic:tender&&$('t_dynamic').checked,noncentral:tender&&$('t_noncentral').checked,pre:$('t_pre').value};
+  var m=PD.minimum(o),parts=[],lines=[];
+  var what=tender?'tenders':'requests to participate';
+  parts.push(el('p','tag','Earliest lawful deadline for '+what));
+  if(m.n===null){
+    parts.push(el('p','big','No minimum period'));
+    parts.push(el('p','note','Because: '+m.why+'. The time allowed must still be reasonable and the same for every supplier.'));
+    lines.push('Earliest deadline for '+what+': no minimum period ('+m.why+').');
+  }else{
+    var r=PD.deadline(inv,m.n);
+    parts.push(el('p','big',long(r.date)));
+    parts.push(el('p','note',m.n+' days, counted from the day after '+long(inv)+'. Because: '+m.why+'.'));
+    lines.push('Earliest deadline for '+what+': '+long(r.date)+' ('+m.n+' days from the day after '+long(inv)+'; '+m.why+').');
+    if(r.reason){
+      parts.push(flag('That day is not a working day: '+r.reason+'. The Act does not move the deadline, and the sources do not say what to do. The next working day is '+long(r.nextWorking)+'.'));
+      lines.push('Note: that day is not a working day ('+r.reason+'). Next working day: '+long(r.nextWorking)+'.');
+    }
+    if(r.beyond)parts.push(flag(BEYOND));
+  }
+  var given=PD.parse($('t_given').value);
+  if(given){
+    var days=PD.diff(given,inv);
+    if(days<1){parts.push(flag('The deadline you entered is not after the invitation.'));}
+    else if(m.n===null){parts.push(flag('The deadline you entered gives '+days+' days. No minimum applies.',true));}
+    else if(days>=m.n){parts.push(flag('The deadline you entered, '+long(given)+', gives '+days+' days. That meets the '+m.n+' day minimum.',true));lines.push('Deadline checked: '+long(given)+' gives '+days+' days, which meets the minimum.');}
+    else{parts.push(flag('The deadline you entered, '+long(given)+', gives '+days+' days. That is '+(m.n-days)+' short of the '+m.n+' day minimum.'));lines.push('Deadline checked: '+long(given)+' gives '+days+' days, '+(m.n-days)+' short of the minimum.');}
+  }
+  if(o.ppn){
+    var ppn=PD.parse($('t_ppnDate').value);
+    if(ppn){
+      var c=PD.ppnCheck(ppn,inv);
+      if(c.tooLate)parts.push(flag('The planned procurement notice was published '+c.gap+' days before the invitation. It needs at least 40 to qualify, so the 10 day minimum may not be open to you.'));
+      else if(c.tooEarly)parts.push(flag('The planned procurement notice was published more than 12 months before the invitation, so it does not qualify.'));
+      else parts.push(flag('The planned procurement notice was published '+c.gap+' days before the invitation, inside the 40 day to 12 month window.'+(c.edge?' It sits exactly on the edge of the window, which the sources do not illustrate.':''),!c.edge));
+      parts.push(el('p','note','The window runs back from the day the tender notice is published. If the date above is a later invitation to tender, check the window against the tender notice itself.'));
+    }
+  }
+  if(m.rows.length>1){
+    parts.push(el('p','note','Minimums that apply: '+m.rows.map(function(x){return (x.n===null?'none':x.n+' days')+' ('+x.why+')';}).join('; ')+'. The shortest wins.'));
+  }
+  parts.push(el('p','note','These are minimums, not targets. The authority must also allow for complexity, site visits and sub-contracting. Section 54(1).'));
+  show(out,parts);copyText.t=lines.join('\n');
+}
+
+function calcStand(){
+  var out=$('s_out'),pub=PD.parse($('s_date').value),len=Math.round(Number($('s_len').value));
+  if(!pub){show(out,[el('p','note','Enter the day the contract award notice is published.')]);copyText.s='';return;}
+  if(!(len>=8&&len<=60)){show(out,[flag('A standstill cannot be shorter than 8 working days. Enter a number from 8 to 60.')]);copyText.s='';return;}
+  var r=PD.standstill(pub,len),parts=[];
+  parts.push(el('p','tag','Standstill ends at the end of'));
+  parts.push(el('p','big',long(r.end)));
+  parts.push(el('p','tag','First day the contract can be entered into'));
+  parts.push(el('p','big',long(r.enter)));
+  var strip=el('div','strip');
+  r.days.forEach(function(x){
+    var c=el('div','day '+(x.enter?'enter':x.skip?'skip':'work'));
+    c.appendChild(el('span','',WK.format(x.date)));
+    c.appendChild(el('b','',String(x.date.getUTCDate())));
+    c.appendChild(el('span','',MON.format(x.date)));
+    c.appendChild(el('span','n',x.enter?'sign':x.skip?(/day$/.test(x.skip)&&x.skip.length<9?'weekend':'holiday'):'day '+x.wd));
+    if(x.skip)c.title=x.skip;
+    strip.appendChild(c);
+  });
+  parts.push(strip);
+  var hols=r.days.filter(function(x){return x.skip&&x.skip!=='Saturday'&&x.skip!=='Sunday';});
+  if(hols.length)parts.push(el('p','note','Bank holidays skipped: '+hols.map(function(x){return short(x.date)+', '+x.skip;}).join('; ')+'.'));
+  if(r.startNonWorking)parts.push(flag('The notice is published on a day that is not a working day. The sources do not cover this. Day one here is the next working day.'));
+  if(r.differs)parts.push(flag('The guidance says not to enter the contract until working day nine, shown above. On the Act\'s own wording the standstill is over once '+long(r.end)+' ends, which would allow '+long(r.actDay)+'.'));
+  if(r.beyond)parts.push(flag(BEYOND));
+  parts.push(el('p','note','Day one is the day of publication. If the notice goes out late in the day, the guidance suggests adding a working day so suppliers get eight full ones. The last day of standstill must be stated in the contract award notice.'));
+  show(out,parts);
+  copyText.s='Contract award notice published '+long(pub)+'. Standstill of '+len+' working days ends at the end of '+long(r.end)+'. First day the contract can be entered into: '+long(r.enter)+'.'+(hols.length?' Bank holidays skipped: '+hols.map(function(x){return short(x.date)+', '+x.skip;}).join('; ')+'.':'');
+}
+
+function calcNotice(){
+  var out=$('n_out'),rule=RULES.filter(function(x){return x.id===$('n_rule').value;})[0]||RULES[0];
+  $('n_dateLabel').firstChild.textContent=rule.event;
+  var ev=PD.parse($('n_date').value);
+  if(!ev){show(out,[el('p','note','Enter the date.')]);copyText.n='';return;}
+  var r=PD.notice(ev,rule.n),parts=[];
+  parts.push(el('p','tag','Last day'));
+  parts.push(el('p','big',long(r.date)));
+  parts.push(el('p','note',rule.n+' days beginning with '+long(ev)+', which counts as day one. '+rule.ref.charAt(0).toUpperCase()+rule.ref.slice(1)+'.'));
+  if(r.reason)parts.push(flag('That day is not a working day: '+r.reason+'. The deadline does not move, so act before it.'));
+  if(rule.note)parts.push(el('p','note',rule.note));
+  if(r.beyond)parts.push(flag(BEYOND));
+  show(out,parts);
+  copyText.n=rule.label+': last day '+long(r.date)+' ('+rule.n+' days beginning with '+long(ev)+', '+rule.ref+').'+(r.reason?' Not a working day ('+r.reason+'); the deadline does not move.':'');
+}
+
+function copier(btn,key){
+  $(btn).addEventListener('click',function(){
+    var b=$(btn),t=copyText[key];
+    if(!t){b.textContent='Nothing to copy yet';setTimeout(function(){b.textContent='Copy this answer';},1800);return;}
+    function done(ok){b.textContent=ok?'Copied':'Could not copy here';setTimeout(function(){b.textContent='Copy this answer';},1800);}
+    try{navigator.clipboard.writeText(t).then(function(){done(true);},function(){done(false);});}catch(e){done(false);}
+  });
+}
+
+RULES.forEach(function(r){var o=el('option','',r.label+' ('+r.n+' days)');o.value=r.id;$('n_rule').appendChild(o);});
+var now=new Date(),today=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+['t_date','s_date','n_date'].forEach(function(id){$(id).value=PD.iso(today);});
+['t_kind','t_date','t_given','t_elec','t_together','t_light','t_urgent','t_ppn','t_ppnDate','t_dynamic','t_noncentral','t_pre'].forEach(function(id){$(id).addEventListener('input',calcTender);$(id).addEventListener('change',calcTender);});
+['s_date','s_len'].forEach(function(id){$(id).addEventListener('input',calcStand);});
+['n_rule','n_date'].forEach(function(id){$(id).addEventListener('input',calcNotice);$(id).addEventListener('change',calcNotice);});
+copier('t_copy','t');copier('s_copy','s');copier('n_copy','n');
+$('dataLine').textContent='Bank holidays: '+PD.count+' dates for England and Wales, Scotland and Northern Ireland, from the gov.uk list as read on 22 December 2026, running to 26 December 2029. Special holidays can be added later by proclamation, so refresh the list each year.';
+calcTender();calcStand();calcNotice();
+})();
+</script>
+</body>
+</html>
