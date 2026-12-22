@@ -2,6 +2,8 @@
 
 A free, single-page calculator for dates under the Procurement Act 2023.
 
+![The standstill calculator counting working days over Christmas 2026, skipping weekends and bank holidays](screenshot.png)
+
 It works out:
 
 - the earliest lawful deadline for tenders or requests to participate (section 54)
